@@ -1,3 +1,4 @@
+#pragma once
 #include "types.h"
 #include "Block.h"
 #include <vector>
@@ -23,7 +24,7 @@
  * 
  * 
  */
-std::vector<SignedInteger> prepareDeepest(Context& Context, std::vector<SignedInteger> depth, int L) {
+inline std::vector<SignedInteger> prepareDeepest(Context& Context, std::vector<SignedInteger> depth, int L) {
 
     //fill deepest with "none" (L + 1 cause stash + the num of levels)
     std::vector<SignedInteger> deepest(L+1, SignedInteger::constant(Context, -1));
@@ -58,7 +59,7 @@ std::vector<SignedInteger> prepareDeepest(Context& Context, std::vector<SignedIn
  * target[i] = el
  * -> block from level = i goes to level = el 
  */
-std::vector<SignedInteger> target(Context& Context, std::vector<SignedInteger> deepest, std::vector<SecretBit> hasEmpty, int L){
+inline std::vector<SignedInteger> target(Context& Context, std::vector<SignedInteger> deepest, std::vector<SecretBit> hasEmpty, int L){
     //list of results (vector) -> the target list, set to none for now
     std::vector<SignedInteger> target(L+1, SignedInteger::constant(Context, -1));
     //src level = level where a block will be taken from for current move in the loop
@@ -103,7 +104,7 @@ std::vector<SignedInteger> target(Context& Context, std::vector<SignedInteger> d
  * 
  * returns: nothing, just does the move around of blocks (it's the one time expensive pass)
  */
-void evictOnceFast(Context& Context, std::vector<std::vector<Block>>& path, std::vector<SignedInteger> depth, std::vector<std::vector<SignedInteger>> blockDepth, std::vector<SecretBit> hasEmpty, int L) {
+inline void evictOnceFast(Context& Context, std::vector<std::vector<Block>>& path, std::vector<SignedInteger> depth, std::vector<std::vector<SignedInteger>> blockDepth, std::vector<SecretBit> hasEmpty, int L) {
 
     //gets the vectors deepest[i] and targets[i]
     std::vector<SignedInteger> deepest = prepareDeepest(Context, depth, L);
@@ -165,7 +166,7 @@ void evictOnceFast(Context& Context, std::vector<std::vector<Block>>& path, std:
 //could be placed int he oram file because that's the thing i started writing the deterministic eviction in to call the one time from here
 //but it's up to the people who finish the code
 //purpose: revesrses bits -> 1000 => 0001
-uint32_t bitrev(uint32_t n, int bits){
+inline uint32_t bitrev(uint32_t n, int bits){
     uint32_t reversed = 0;
     for (int i = 0; i < bits; i++){
         reversed <<= 1;
