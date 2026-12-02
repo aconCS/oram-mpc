@@ -13,7 +13,7 @@
 // this way they can be compared/operated on via garbled circuits... idk smth like that
 
 //NOTE: select() is EMP's secret version of if 
- //a.select(b, c) = same as saying, do b if c is true, otherwise a (or in c++ => outcome = c ? y : x)
+ //a.select(b, c) = same as saying, do c if b is true, otherwise a (or in c++ => outcome = b ? c : a)
    
 
 
