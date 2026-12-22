@@ -21,7 +21,7 @@ METRICS = [
     ('time_ms',  'Time (ms)',             True),
     ('sent_kib', 'Data sent (KiB)',       True),
     ('rounds',   'Communication rounds',  False),
-    ('peak_kib', 'Peak memory (KiB)',     False),
+    ('peak_kib', 'Peak memory (KiB)',     True),
 ]
 
 # fixed colour + marker per op, so an op looks the same in every chart
