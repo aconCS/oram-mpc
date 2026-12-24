@@ -45,6 +45,21 @@ Terminal 3
 python oram/linear.py -M3 -I2
 ```
 
+## Benchmarks
+Run from the project root. Every run saves `results.csv` and `report.md` in its own folder, named automatically:
+- local runs: `results/local/<date>/`
+- under the network emulator: `results/wan/<delay>-<rate>-<date>/`, e.g. `results/wan/50ms-1Gbit-2026-12-24_153012/`
+
+```bash
+python oram/benchmark.py -M3
+sudo .venv/bin/python -m network.launcher oram/benchmark.py
+```
+
+Plot a run (the PNGs go to `plots/` inside that run's folder):
+```bash
+python util/plot.py results/local/<date>/results.csv
+```
+
 ## TODOs 
 - check bigger datasets (and write down size + time), 
 - unit tests ?, 

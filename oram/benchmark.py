@@ -14,15 +14,20 @@ or one terminal per party, as with linear.py:
 Under the network emulator (see README):
     sudo .venv/bin/python -m network.launcher oram/benchmark.py --sizes 10 100
 
-Party 0 prints the results and can save them with --csv (for scripts, see
-util/plot.py) and --md (a readable report). Units are the same everywhere:
-time in ms, data sent and peak memory in KiB.
+Results are printed by party 0 and saved as results.csv and report.md in a new folder per run:
+    results/local/<date>/               plain local run
+    results/wan/<delay>-<rate>-<date>/  under the network emulator
+
+Units: time in ms, data sent and peak memory in KiB.
 """
 import argparse
 import csv
 import datetime
+import os
 import random
+import re
 import statistics
+import subprocess
 
 from mpyc.runtime import mpc
 
@@ -129,7 +134,7 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
-def write_md(path, rows, args):
+def write_md(path, rows, args, net):
     md = lambda cells: '| ' + ' | '.join(cells) + ' |'
     lines = [
         '# Linear ORAM benchmark',
@@ -139,6 +144,7 @@ def write_md(path, rows, args):
         f"- table: `{args.table}`, sizes: {', '.join(map(str, args.sizes))}",
         f'- repeat: {args.repeat} (time is the median), seed: {args.seed}',
         f"- memory tracking: {'on' if args.memory else 'off'}",
+        f"- network (party 0): {net or 'local, no emulation'}",
         '- time and peak memory: slowest party; sent and messages: sum over all parties',
         '',
         '## All results',
@@ -158,6 +164,24 @@ def write_md(path, rows, args):
         f.write('\n'.join(lines) + '\n')
 
 
+def netem_settings():
+    try:
+        out = subprocess.run(['tc', 'qdisc', 'show', 'dev', 'eth0'],
+                             capture_output=True, text=True).stdout
+    except FileNotFoundError:   # no tc, e.g. Windows
+        return None
+    return next((line.strip() for line in out.splitlines() if 'netem' in line), None)
+
+
+def run_dir(net, now):
+    date = f'{now:%Y-%m-%d_%H%M%S}'
+    if net is None:
+        return f'results/local/{date}'
+    delay = re.search(r'delay (\S+)', net)   # tc may leave out a zero delay
+    rate = re.search(r'rate (\S+)', net)
+    return f"results/wan/{delay[1] if delay else '0ms'}-{rate[1] if rate else 'unlimited'}-{date}"
+
+
 async def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--max-exp', type=int, default=3,
@@ -170,8 +194,6 @@ async def main():
     parser.add_argument('--seed', type=int, default=1)
     parser.add_argument('--no-memory', dest='memory', action='store_false',
                         help='skip tracemalloc (it slows Python down, so times are more accurate)')
-    parser.add_argument('--csv', help='write results to this CSV file (party 0)')
-    parser.add_argument('--md', help='write a Markdown report to this file (party 0)')
     args = parser.parse_args()
     if args.sizes is None:
         args.sizes = [10**k for k in range(args.max_exp + 1)]
@@ -186,12 +208,12 @@ async def main():
     await mpc.shutdown()
 
     if mpc.pid == 0:
-        if args.csv:
-            write_csv(args.csv, rows)
-            print(f'Wrote {args.csv}')
-        if args.md:
-            write_md(args.md, rows, args)
-            print(f'Wrote {args.md}')
+        net = netem()
+        out = run_dir(net, datetime.datetime.now())
+        os.makedirs(out, exist_ok=True)
+        write_csv(f'{out}/results.csv', rows)
+        write_md(f'{out}/report.md', rows, args, net)
+        print(f'Wrote {out}/')
 
 
 if __name__ == '__main__':

@@ -1,11 +1,11 @@
 """Plot benchmark results: one chart per metric, cost against table size n.
 
-    python util/plot.py results/local/local.csv
-    python util/plot.py results/local/local.csv results/wan/wan.csv --out results/compare
+    python util/plot.py results/local/<date>/results.csv
+    python util/plot.py results/local/<date>/results.csv results/wan/50ms-1Gbit-<date>/results.csv --out results/compare
 
 Plots go to plots/ next to the first CSV unless --out is given.
-Each CSV is one run of oram/benchmark.py --csv. Colour and marker show the
-operation, line style shows the run (file name), so several runs (e.g.
+Each CSV is one run of oram/benchmark.py. Colour and marker show the
+operation, line style shows the run (its path under results/), so several runs (e.g.
 different network settings) can be compared in one chart.
 Writes one PNG per metric plus overview.png with all of them.
 """
@@ -45,7 +45,9 @@ def load(paths):
     frames = []
     for path in paths:
         df = pd.read_csv(path)
-        df['run'] = os.path.splitext(os.path.basename(path))[0]
+        # every run's file is results.csv, so its folder tells runs apart, e.g. wan/50ms-1Gbit-<date>
+        run = os.path.splitext(os.path.relpath(path, 'results'))[0].replace(os.sep, '/')
+        df['run'] = run.removesuffix('/results')
         frames.append(df)
     return pd.concat(frames, ignore_index=True)
 
@@ -94,7 +96,7 @@ def legend(fig, ax):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('csv', nargs='+', help='result files from oram/benchmark.py --csv')
+    parser.add_argument('csv', nargs='+', help='results.csv files from oram/benchmark.py')
     parser.add_argument('--out', default=None, help='folder for the PNGs')
     args = parser.parse_args()
     if args.out is None:
