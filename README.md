@@ -6,23 +6,21 @@ product with the array A. To write value ‘v‘, add ‘(v - A[i])’ times tha
 vector. It needs no client state, but every access costs O(n) work, so it only
 makes sense for small arrays."
 
-## Installating the libraries
+## Dependencies
 
-Those unit vectors as well as secure data typec come from mpyc. To install:
-```bash
-pip install mpyc
-```
-
-and to run evetyrhing I would recommend
+Install all required dependencies using:
 ```bash
 pip install -r requirements.txt
 ```
 
-The table lives in `full_table.csv` (2^24 rows, tracked with Git LFS, so run `git lfs pull` after cloning). Columns:
+## Dataset
+The dataset is stored in `data/full_table.csv` (2^24 rows)
 
-- BSN: 9 digit Dutch citizen service number 
-- blood_type:  as one of 8 types
-- blood_code: integer encoding the blood type (secint can't hold strings)
+| Column | Type | Description |
+|-|-|-|
+| `bsn` | integer | 9-digit Dutch citizen service number (BSN), unique per row |
+| `blood_type` | string  | One of 8 blood types: O+, A+, B+, AB+, O−, A−, B−, AB− |
+| `blood_code` | integer | Blood type encoded as 0–7, since `secint` can't hold strings |
 
 To regenerate it (seeded so that the output is reproducible):
 ```bash
