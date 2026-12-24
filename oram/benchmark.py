@@ -1,21 +1,21 @@
 """Benchmark Linear ORAM: time, bytes, rounds and memory per operation.
 
 Table sizes are 10^0, 10^1, ..., 10^max-exp, taken as the first n rows of
-full_table.csv (or give them explicitly with --sizes).
+data/full_table.csv (or give them explicitly with --sizes). Run from the repo root.
 
 Run all three parties locally (parties 1 and 2 are spawned automatically):
-    python benchmark.py -M3 --max-exp 3
+    python oram/benchmark.py -M3 --max-exp 3
 
 or one terminal per party, as with linear.py:
-    python benchmark.py -M3 -I0 --sizes 10 100
-    python benchmark.py -M3 -I1 --sizes 10 100
-    python benchmark.py -M3 -I2 --sizes 10 100
+    python oram/benchmark.py -M3 -I0 --sizes 10 100
+    python oram/benchmark.py -M3 -I1 --sizes 10 100
+    python oram/benchmark.py -M3 -I2 --sizes 10 100
 
 Under the network emulator (see README):
-    sudo .venv/bin/python -m network.launcher benchmark.py --sizes 10 100
+    sudo .venv/bin/python -m network.launcher oram/benchmark.py --sizes 10 100
 
 Party 0 prints the results and can save them with --csv (for scripts, see
-plot.py) and --md (a readable report). Units are the same everywhere:
+util/plot.py) and --md (a readable report). Units are the same everywhere:
 time in ms, data sent and peak memory in KiB.
 """
 import argparse
@@ -32,7 +32,7 @@ from linear import (BLOOD, secint, read_columns, share_columns, lookup_by_index,
 
 OWNER = 0     # holds the table
 CLIENT = 0    # makes the queries
-TABLE = 'full_table.csv'
+TABLE = 'data/full_table.csv'
 
 # output columns: (name, header in terminal/markdown, format)
 COLUMNS = [

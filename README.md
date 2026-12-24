@@ -24,25 +24,25 @@ The dataset is stored in `data/full_table.csv` (2^24 rows)
 
 To regenerate it (seeded so that the output is reproducible):
 ```bash
-python data_generator.py
+python util/data_generator.py
 ```
 
 ## Running the simulation
-To run linear.py, open three separate terminals from the project root & paste these three separate commands:
+To run oram/linear.py, open three separate terminals from the project root & paste these three separate commands:
 
 Terminal 1
 ```bash
-python linear.py -M3 -I0
+python oram/linear.py -M3 -I0
 ```
 
 Terminal 2
 ```bash
-python linear.py -M3 -I1
+python oram/linear.py -M3 -I1
 ```
 
 Terminal 3
 ``` bash
-python linear.py -M3 -I2
+python oram/linear.py -M3 -I2
 ```
 
 ## TODOs 

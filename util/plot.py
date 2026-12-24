@@ -1,9 +1,10 @@
 """Plot benchmark results: one chart per metric, cost against table size n.
 
-    python plot.py results.csv
-    python plot.py local.csv lan.csv wan.csv --out plots
+    python util/plot.py results/local/local.csv
+    python util/plot.py results/local/local.csv results/wan/wan.csv --out results/compare
 
-Each CSV is one run of benchmark.py --csv. Colour and marker show the
+Plots go to plots/ next to the first CSV unless --out is given.
+Each CSV is one run of oram/benchmark.py --csv. Colour and marker show the
 operation, line style shows the run (file name), so several runs (e.g.
 different network settings) can be compared in one chart.
 Writes one PNG per metric plus overview.png with all of them.
@@ -93,12 +94,11 @@ def legend(fig, ax):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('csv', nargs='+', help='result files from benchmark.py --csv')
+    parser.add_argument('csv', nargs='+', help='result files from oram/benchmark.py --csv')
     parser.add_argument('--out', default=None, help='folder for the PNGs')
     args = parser.parse_args()
     if args.out is None:
-            first_csv = os.path.splitext(os.path.basename(args.csv[0]))[0]
-            args.out = f'results/{first_csv}_plots'
+        args.out = os.path.join(os.path.dirname(args.csv[0]), 'plots')
 
     df = load(args.csv)
     runs = list(dict.fromkeys(df['run']))

@@ -57,7 +57,7 @@ async def main():
 
     q_party = 0 #the one that makes queries - changed during testing
 
-    K, V = await load_private('full_table.csv', 'bsn', 'blood_code', owner=0) #table owned by party 0
+    K, V = await load_private('data/full_table.csv', 'bsn', 'blood_code', owner=0) #table owned by party 0
 
     print("1# Testing look up by key (BSN)...")
     bsn_look = int(input('BSN of requested patient: ')) if mpc.pid == q_party else None
